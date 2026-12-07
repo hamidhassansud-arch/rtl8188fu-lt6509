@@ -1,0 +1,28 @@
+
+name: RTL8188FU - LT6509 Compatibility Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout driver source
+        uses: actions/checkout@v4
+        with:
+          repository: ulli-kroll/rtl8188fu
+          path: rtl8188fu
+
+      - name: Inspect driver source
+        run: |
+          echo "=== Driver source ==="
+          find rtl8188fu -maxdepth 2 -type f | head -80
+          echo "=== Makefile ==="
+          sed -n '1,200p' rtl8188fu/Makefile
+          echo "=== Build environment ==="
+          uname -a
+          clang --version || true
+          make --version
+          
