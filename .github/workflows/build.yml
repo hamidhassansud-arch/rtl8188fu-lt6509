@@ -1,28 +1,46 @@
 
-name: RTL8188FU - LT6509 Compatibility Check
+name: RTL8188FU - LT6509 Validation
 
 on:
   workflow_dispatch:
 
 jobs:
-  inspect:
+  validate:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout driver source
+      - name: Checkout kernel information
+        uses: actions/checkout@v4
+
+      - name: Checkout RTL8188FU driver
         uses: actions/checkout@v4
         with:
           repository: ulli-kroll/rtl8188fu
           path: rtl8188fu
 
-      - name: Inspect driver source
+      - name: Check required files
         run: |
-          echo "=== Driver source ==="
-          find rtl8188fu -maxdepth 2 -type f | head -80
-          echo "=== Makefile ==="
-          sed -n '1,200p' rtl8188fu/Makefile
-          echo "=== Build environment ==="
-          uname -a
-          clang --version || true
-          make --version
+          echo "=== Repository files ==="
+          ls -lah
+
+          echo "=== Required files ==="
+          for f in kernel_config.txt Module.symvers.LT_6509 kernel-info.txt; do
+            if [ -f "$f" ]; then
+              echo "[FOUND] $f"
+              wc -l "$f"
+            else
+              echo "[MISSING] $f"
+            fi
+          done
+
+          echo "=== Kernel configuration ==="
+          grep -E 'CONFIG_(MODULES|MODVERSIONS|CFG80211|MAC80211)=' kernel_config.txt || true
+
+          echo "=== Module.symvers sample ==="
+          if [ -f Module.symvers.LT_6509 ]; then
+            head -5 Module.symvers.LT_6509
+          fi
+
+          echo "=== Driver Makefile ==="
+          sed -n '1,120p' rtl8188fu/Makefile
           
